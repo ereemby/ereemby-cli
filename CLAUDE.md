@@ -56,3 +56,5 @@ node bin/index.js login <token>
 node bin/index.js pull
 node bin/index.js push
 ```
+
+@AGENTS.md
