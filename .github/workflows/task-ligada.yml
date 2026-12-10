@@ -1,0 +1,30 @@
+name: Task ligada
+
+# Todo PR precisa apontar a task que ele resolve, na descrição ou no título:
+#   Closes ereemby/tasks#12    (fecha a task no merge)
+#   Parte de ereemby/tasks#12  (só cita, não fecha)
+# Trabalho sem task (ex.: atualizar dependência): escreva SEM-TASK.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      # Texto do PR entra por variável de ambiente, nunca dentro do script (texto não confiável).
+      TITLE: ${{ github.event.pull_request.title }}
+      BODY: ${{ github.event.pull_request.body }}
+    steps:
+      - name: Procurar a task
+        run: |
+          if printf '%s\n%s\n' "$TITLE" "${BODY:-}" | grep -qiE 'ereemby/tasks#[0-9]+|github\.com/ereemby/tasks/issues/[0-9]+|SEM-TASK'; then
+            echo "Task encontrada."
+          else
+            echo "::error::Este PR não aponta nenhuma task. Ponha na descrição: Closes ereemby/tasks#N (ou SEM-TASK)."
+            exit 1
+          fi
